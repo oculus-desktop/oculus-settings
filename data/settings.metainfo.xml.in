@@ -10,12 +10,13 @@
   <summary>Change system and user settings</summary>
   <description>
     <p>A system settings application that focuses on modularity and simplicity.</p>
+    <p>Based on upstream work by elementary, Inc.</p>
   </description>
   <compulsory_for_desktop>Pantheon</compulsory_for_desktop>
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/elementary/settings/8.0.2/data/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-settings/HEAD/data/screenshot.png</image>
     </screenshot>
   </screenshots>
 
@@ -25,17 +26,14 @@
     <binary>io.elementary.settings</binary>
   </provides>
 
-  <url type="homepage">https://elementary.io/</url>
-  <url type="bugtracker">https://github.com/elementary/settings/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/settings/discussions/categories/q-a</url>
-  <url type="translate">https://l10n.elementary.io/projects/settings</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_AT_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.0.3" date="2025-07-29" urgency="medium">
@@ -46,8 +44,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings/issues/346">SettingsSidebar: null access when sidebar selection cleared</issue>
-        <issue url="https://github.com/elementary/gala/issues/2450">Apps not being brought to front</issue>
+        <issue>SettingsSidebar: null access when sidebar selection cleared</issue>
+        <issue>Apps not being brought to front</issue>
       </issues>
     </release>
 
@@ -58,8 +56,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings/issues/182">Search returns alphabetically sorted list after clicking on a search result</issue>
-        <issue url="https://github.com/elementary/settings/issues/149">Highlight search string matches in bold</issue>
+        <issue>Search returns alphabetically sorted list after clicking on a search result</issue>
+        <issue>Highlight search string matches in bold</issue>
       </issues>
     </release>
 
@@ -87,11 +85,11 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings/issues/224">Port System Settings to GTK4</issue>
-        <issue url="https://github.com/elementary/settings/issues/232">preferences-desktop dark variant</issue>
-        <issue url="https://github.com/elementary/settings/issues/247">It's possible to open two plugs at the same time</issue>
-        <issue url="https://github.com/elementary/settings/issues/265">Move SettingsPage, SettingsSidebar into Switchboard</issue>
-        <issue url="https://github.com/elementary/settings/issues/270">Search bar does not scale with font size</issue>
+        <issue>Port System Settings to GTK4</issue>
+        <issue>preferences-desktop dark variant</issue>
+        <issue>It's possible to open two plugs at the same time</issue>
+        <issue>Move SettingsPage, SettingsSidebar into Switchboard</issue>
+        <issue>Search bar does not scale with font size</issue>
       </issues>
     </release>
 
