@@ -32,7 +32,7 @@ namespace Switchboard {
         private static string? plug_to_open = null;
 
         construct {
-            application_id = "io.elementary.settings";
+            application_id = "com.oculusdesktop.settings";
             flags |= ApplicationFlags.HANDLES_OPEN;
 
             GLib.Intl.setlocale (LocaleCategory.ALL, "");

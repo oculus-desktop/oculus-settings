@@ -6,8 +6,8 @@ Comment=Change system and user settings
 Categories=GTK;System;
 Keywords=Center;Control;Panel;Preferences;System;
 
-Icon=io.elementary.settings
-Exec=io.elementary.settings %u
+Icon=com.oculusdesktop.settings
+Exec=com.oculusdesktop.settings %u
 DBusActivatable=true
 OnlyShowIn=Pantheon;
 SingleMainWindow=true
@@ -21,4 +21,4 @@ Actions=show-updates;
 [Desktop Action show-updates]
 Name=Check for System Updates
 Icon=system-software-update
-Exec=io.elementary.settings settings://about/os
+Exec=com.oculusdesktop.settings settings://about/os

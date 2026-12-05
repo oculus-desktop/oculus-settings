@@ -29,10 +29,10 @@ Run `meson` to configure the build environment and then `ninja` to build
     cd build
     ninja
 
-To install, use `ninja install` then execute with `io.elementary.settings`
+To install, use `ninja install` then execute with `com.oculusdesktop.settings`
 
     sudo ninja install
-    io.elementary.settings
+    com.oculusdesktop.settings
 
 ## Making Settings Plugins
 

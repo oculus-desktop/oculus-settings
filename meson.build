@@ -1,7 +1,7 @@
 project(
-    'io.elementary.settings',
+    'com.oculusdesktop.settings',
     'c', 'vala',
-    version: '8.0.3',
+    version: '27.0',
     meson_version: '>= 0.57.0'
 )
 
