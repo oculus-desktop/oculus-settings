@@ -42,7 +42,7 @@
       </description>
     </release>
 
-    <release version="9.0.0" date="2026-12-07" urgency="medium">
+    <release version="9.0.0" date="2026-12-15" urgency="medium">
       <description>
         <ul>
           <li>Updated translations</li>
