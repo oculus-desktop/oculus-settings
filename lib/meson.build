@@ -20,7 +20,11 @@ libswitchboard_deps = [
     gtk_dep,
 ]
 
+subdir('styles')
+
 libswitchboard_lib = library('switchboard-3',
+    lib_stylesheet_resource,
+    'Styles.vala',
     'SettingsPage.vala',
     'PlugsManager.vala',
     'Plug.vala',

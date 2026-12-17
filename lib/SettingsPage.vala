@@ -100,6 +100,8 @@ public abstract class Switchboard.SettingsPage : Gtk.Widget {
     }
 
     construct {
+        Switchboard.load_styles ();
+
         Gtk.Widget header_widget;
 
         if (!with_avatar) {

@@ -55,7 +55,15 @@ public class Switchboard.PlugsManager : GLib.Object {
         }
     }
 
-    private void load (string path) {
+    /**
+     * Loads one installed plug, such as "hardware/libdisks.so", for a program that hosts it outside System Settings.
+     * The other plugs are not loaded.
+     */
+    public static Switchboard.Plug? load_plug (string relative_path) {
+        return open_plug (Path.build_filename ("/usr", Build.LIB_DIR, "switchboard-3", relative_path));
+    }
+
+    private static Switchboard.Plug? open_plug (string path) {
         if (Module.supported () == false) {
             error ("Switchboard is not supported by this system!");
         }
@@ -63,24 +71,31 @@ public class Switchboard.PlugsManager : GLib.Object {
         Module module = Module.open (path, ModuleFlags.LAZY);
         if (module == null) {
             critical (Module.error ());
-            return;
+            return null;
         }
 
         void* function;
         module.symbol ("get_plug", out function);
         if (function == null) {
             critical ("get_plug () not found in %s", path);
-            return;
+            return null;
         }
 
         RegisterPluginFunction register_plugin = (RegisterPluginFunction) function;
         Switchboard.Plug plug = register_plugin (module);
         if (plug == null) {
             critical ("Unknown plugin type for %s !", path);
-            return;
+            return null;
         }
         module.make_resident ();
-        register_plug (plug);
+        return plug;
+    }
+
+    private void load (string path) {
+        var plug = open_plug (path);
+        if (plug != null) {
+            register_plug (plug);
+        }
     }
 
     private void find_plugins (File base_folder) {

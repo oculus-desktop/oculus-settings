@@ -70,6 +70,8 @@ public class Switchboard.SettingsSidebar : Gtk.Widget {
     }
 
     construct {
+        Switchboard.load_styles ();
+
         listbox = new Gtk.ListBox () {
             hexpand = true,
             activate_on_single_click = true,

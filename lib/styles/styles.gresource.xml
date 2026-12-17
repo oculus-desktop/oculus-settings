@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/com/oculusdesktop/switchboard">
+    <file compressed="true">Switchboard.css</file>
+  </gresource>
+</gresources>
