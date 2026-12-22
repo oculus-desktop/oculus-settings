@@ -14,6 +14,15 @@ configure_file(
     install: true
 )
 
+# Lets apps that ask for GNOME Settings start us (see src/GnomeSettings.vala)
+configure_file(
+    input: 'gnome-settings.service.in',
+    output: 'org.gnome.Settings.service',
+    configuration: conf_data,
+    install_dir: get_option('datadir') / 'dbus-1' / 'services',
+    install: true
+)
+
 i18n.merge_file(
     input: 'settings.desktop.in',
     output: meson.project_name() + '.desktop',

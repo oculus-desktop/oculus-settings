@@ -73,6 +73,16 @@ namespace Switchboard {
 
             Granite.init ();
 
+            // Only the primary instance gets here, so only it takes the GNOME Settings name
+            var connection = get_dbus_connection ();
+            if (connection != null) {
+                try {
+                    Switchboard.GnomeSettings.register (connection, application_id);
+                } catch (IOError e) {
+                    warning ("Could not provide %s: %s", Switchboard.GnomeSettings.BUS_NAME, e.message);
+                }
+            }
+
             var back_action = new SimpleAction ("back", null);
             var quit_action = new SimpleAction ("quit", null);
             var updates_action = new SimpleAction ("show-updates", null);
