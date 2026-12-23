@@ -38,6 +38,7 @@ gtk_dep = dependency('gtk4', version: '>=4.20')
 gee_dep = dependency('gee-0.8')
 granite_dep = dependency('granite-7', version: '>=7.7.0')
 adwaita_dep = dependency('libadwaita-1', version: '>=1.4')
+marble_core_dep = dependency('marble-core-1')
 m_dep = meson.get_compiler('c').find_library('m', required : false)
 
 subdir('data')
