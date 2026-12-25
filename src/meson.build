@@ -1,5 +1,6 @@
 switchboard_files = files(
     'Application.vala',
+    'Main.vala',
     'PlugsSearch.vala',
     'CategoryView.vala',
     'GnomeSettings.vala',

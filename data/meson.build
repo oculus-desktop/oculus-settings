@@ -56,4 +56,10 @@ foreach i : icon_sizes
     )
 endforeach
 
+# For the tests
+test_schemas = gnome.compile_schemas(
+    build_by_default: false,
+    depend_files: 'settings.gschema.xml',
+)
+
 subdir('styles')

@@ -21,6 +21,9 @@
 public class Switchboard.PlugsManager : GLib.Object {
     private static Switchboard.PlugsManager? plugs_manager = null;
 
+    /* The only place plugs are looked for, when set. Tests set it, before get_default (), so that no installed plug is loaded. */
+    internal static string? search_prefix = null;
+
     public static PlugsManager get_default () {
         if (plugs_manager == null)
             plugs_manager = new PlugsManager ();
@@ -41,6 +44,9 @@ public class Switchboard.PlugsManager : GLib.Object {
             "/usr",
             "/usr/local"
         };
+        if (search_prefix != null) {
+            prefixes = { search_prefix };
+        }
         string[] plugin_paths = {};
         foreach (unowned string prefix in prefixes) {
             var plugin_dir = Path.build_filename (prefix, Build.LIB_DIR, "switchboard-3") + "/";
@@ -117,7 +123,7 @@ public class Switchboard.PlugsManager : GLib.Object {
         }
     }
 
-    private void register_plug (Switchboard.Plug plug) {
+    internal void register_plug (Switchboard.Plug plug) {
         debug ("%s registered", plug.code_name);
         if (plugs.contains (plug)) {
             return;
