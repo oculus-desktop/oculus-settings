@@ -110,14 +110,12 @@ int main (string[] args) {
     Test.init (ref args);
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
 
-    Subprocess bus;
-    try {
-        bus = new Subprocess.newv ({ "dbus-daemon", "--session", "--nofork", "--print-address" },
-                                   SubprocessFlags.STDOUT_PIPE);
-        address = new DataInputStream (bus.get_stdout_pipe ()).read_line ();
-    } catch (Error e) {
+    if (Environment.find_program_in_path ("dbus-daemon") == null) {
         return 77;
     }
+    var test_bus = new TestDBus (TestDBusFlags.NONE);
+    test_bus.up ();
+    address = test_bus.get_bus_address ();
 
     opened = new GenericArray<string> ();
     try {
@@ -137,6 +135,6 @@ int main (string[] args) {
     Test.add_func ("/gnome-settings/unknown", test_unknown_panel);
     Test.add_func ("/gnome-settings/unsupported", test_unsupported_action);
     var status = Test.run ();
-    bus.force_exit ();
+    test_bus.stop ();
     return status;
 }

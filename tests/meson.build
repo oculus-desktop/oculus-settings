@@ -16,8 +16,8 @@ test('widgets', executable(
 
 # The application and the plug loader, with plugs of the test's own. The library's sources are built in, to reach
 # what it keeps to itself.
-dbus_run_session = find_program('dbus-run-session', required: false)
-if dbus_run_session.found()
+dbus_daemon = find_program('dbus-daemon', required: false)
+if dbus_daemon.found()
     lib = meson.project_source_root() / 'lib'
     src = meson.project_source_root() / 'src'
 
@@ -46,9 +46,8 @@ if dbus_run_session.found()
         build_by_default: false,
     )
 
-    test('application', dbus_run_session,
-        args: ['--', application_test],
-        depends: [application_test, test_schemas],
+    test('application', application_test,
+        depends: test_schemas,
         env: {
             'GSETTINGS_BACKEND': 'memory',
             'GSETTINGS_SCHEMA_DIR': meson.project_build_root() / 'data',
