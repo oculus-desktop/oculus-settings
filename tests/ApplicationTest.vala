@@ -6,6 +6,9 @@
 /* System Settings with plugs of the test's own: the categories, opening pages and settings:// links, and search.
  * It runs on a private session bus with temporary XDG folders, and loads no installed plug. */
 
+[CCode (cname = "g_assert_cmpint", cheader_filename = "glib.h")]
+extern void assert_cmpint64 (int64 n1, CompareOperator cmp, int64 n2);
+
 public class FakePlug : Switchboard.Plug {
     public string events = "";
     private Gee.TreeMap<string, string> results = new Gee.TreeMap<string, string> ();
@@ -59,7 +62,7 @@ private FakePlug displays;
 private void wait_for (Condition condition) {
     var deadline = get_monotonic_time () + 10 * TimeSpan.SECOND;
     while (!condition ()) {
-        assert (get_monotonic_time () < deadline);
+        assert_cmpint64 (get_monotonic_time (), CompareOperator.LT, deadline);
         if (!MainContext.default ().iteration (false)) {
             Thread.usleep (1000);
         }
@@ -123,14 +126,14 @@ private void test_no_plugs () {
     var view = new Switchboard.CategoryView ();
     var host = new Gtk.Window () { child = view };
     host.present ();
-    assert (has_label (view, "No Settings Found"));
-    assert (!((Gtk.SearchEntry) all (view, typeof (Gtk.SearchEntry))[0]).sensitive);
+    assert_true (has_label (view, "No Settings Found"));
+    assert_false (((Gtk.SearchEntry) all (view, typeof (Gtk.SearchEntry))[0]).sensitive);
     host.destroy ();
 }
 
 private void test_load_missing_plug () {
     Test.expect_message ("switchboard", LogLevelFlags.LEVEL_CRITICAL, "*no-such-plug*");
-    assert (Switchboard.PlugsManager.load_plug ("hardware/no-such-plug.so") == null);
+    assert_null (Switchboard.PlugsManager.load_plug ("hardware/no-such-plug.so"));
     Test.assert_expected_messages ();
 }
 
@@ -148,7 +151,9 @@ private void test_start () {
     manager.register_plug (displays);
     /* The same plug is listed once */
     manager.register_plug (displays);
-    assert (added == 3 && manager.has_plugs () && manager.get_plugs ().size == 3);
+    assert_cmpint (added, CompareOperator.EQ, 3);
+    assert_true (manager.has_plugs ());
+    assert_cmpint (manager.get_plugs ().size, CompareOperator.EQ, 3);
     manager.disconnect (handler);
 
     new Settings ("io.elementary.settings").set_int ("window-width", 900);
@@ -160,30 +165,35 @@ private void test_start () {
     app.activate ();
     window = app.get_windows ().data;
     navigation = (Adw.NavigationView) window.child;
-    assert (window.title == "System Settings" && page_title () == "All Settings");
-    assert (window.default_width == 900);
+    assert_cmpstr (window.title, CompareOperator.EQ, "System Settings");
+    assert_cmpstr (page_title (), CompareOperator.EQ, "All Settings");
+    assert_cmpint (window.default_width, CompareOperator.EQ, 900);
     var handler_app = AppInfo.get_default_for_uri_scheme ("settings");
-    assert (handler_app.get_id () == "com.oculusdesktop.settings.desktop");
+    assert_cmpstr (handler_app.get_id (), CompareOperator.EQ, "com.oculusdesktop.settings.desktop");
 
     /* A second launch presents the same window */
     app.activate ();
-    assert (app.get_windows ().length () == 1);
+    assert_cmpuint (app.get_windows ().length (), CompareOperator.EQ, 1);
 }
 
 private void test_categories () {
     var categories = all (window, typeof (Switchboard.Category));
-    assert (categories.length == 4);
-    assert (has_label (window, "Network & Wireless") && has_label (window, "Administration"));
+    assert_cmpint (categories.length, CompareOperator.EQ, 4);
+    assert_true (has_label (window, "Network & Wireless"));
+    assert_true (has_label (window, "Administration"));
     /* Only those with something in them are shown */
-    assert (!categories[0].visible && categories[1].visible && categories[2].visible && categories[3].visible);
+    assert_false (categories[0].visible);
+    assert_true (categories[1].visible);
+    assert_true (categories[2].visible);
+    assert_true (categories[3].visible);
 
     /* A plug that turns up later joins its category, in name order */
     Switchboard.PlugsManager.get_default ().register_plug (new FakePlug (NETWORK, "Accounts", {}, {}));
     var plugs = ((Switchboard.Category) categories[2]).get_plugs ();
-    assert (plugs.size == 2);
+    assert_cmpint (plugs.size, CompareOperator.EQ, 2);
     var flowbox = (Gtk.FlowBox) all (categories[2], typeof (Gtk.FlowBox))[0];
-    assert (((Switchboard.CategoryIcon) flowbox.get_child_at_index (0)).plug.display_name == "Accounts");
-    assert (((Switchboard.CategoryIcon) flowbox.get_child_at_index (1)).plug == network);
+    assert_cmpstr (((Switchboard.CategoryIcon) flowbox.get_child_at_index (0)).plug.display_name, CompareOperator.EQ, "Accounts");
+    assert_true (((Switchboard.CategoryIcon) flowbox.get_child_at_index (1)).plug == network);
 }
 
 private void test_open_from_grid () {
@@ -191,10 +201,10 @@ private void test_open_from_grid () {
     var flowbox = (Gtk.FlowBox) all (categories[2], typeof (Gtk.FlowBox))[0];
     flowbox.child_activated (flowbox.get_child_at_index (1));
     wait_for (() => page_title () == "Network" && "shown" in network.events);
-    assert (window.title == "Network");
+    assert_cmpstr (window.title, CompareOperator.EQ, "Network");
     go_back ();
     wait_for (() => "hidden" in network.events);
-    assert (window.title == "All Settings");
+    assert_cmpstr (window.title, CompareOperator.EQ, "All Settings");
 }
 
 private void open_link (string uri) {
@@ -242,24 +252,24 @@ private void test_search () {
     var entry = search_entry ();
     entry.text = "prox";
     wait_for (() => results ().length == 1);
-    assert (results ()[0] == "Proxy");
+    assert_cmpstr (results ()[0], CompareOperator.EQ, "Proxy");
     var view = (Switchboard.SearchView) all (window, typeof (Switchboard.SearchView))[0];
     wait_for (() => view.get_mapped () && ((Gtk.ListBox) view.child).get_row_at_y (0) != null);
 
     network.events = "";
     entry.activate ();
     wait_for (() => page_title () == "Network" && "location share" in network.events);
-    assert (entry.text == "");
+    assert_cmpstr (entry.text, CompareOperator.EQ, "");
     go_back ();
 
     /* Those that start with the words come first */
     entry.text = "a";
     wait_for (() => results ().length > 1);
-    assert (results ()[0] == "About");
+    assert_cmpstr (results ()[0], CompareOperator.EQ, "About");
 
     entry.text = "zzq";
     wait_for (() => results ().length == 0);
-    assert (has_label (view, "No Results for “zzq”"));
+    assert_true (has_label (view, "No Results for “zzq”"));
 
     entry.text = "";
     wait_for (() => !view.get_mapped ());
@@ -268,15 +278,15 @@ private void test_search () {
 private void test_search_index () {
     var index = new Switchboard.PlugsSearch ();
     wait_for (() => index.ready);
-    assert (index.search_entries.size == 2);
+    assert_cmpint (index.search_entries.size, CompareOperator.EQ, 2);
     var proxy = false;
     foreach (var entry in index.search_entries) {
-        assert (entry.plug_name == "Network");
+        assert_cmpstr (entry.plug_name, CompareOperator.EQ, "Network");
         if (entry.ui_elements == "Network → Proxy") {
             proxy = entry.open_window == "share";
         }
     }
-    assert (proxy);
+    assert_true (proxy);
 }
 
 int main (string[] args) {

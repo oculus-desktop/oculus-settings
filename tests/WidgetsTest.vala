@@ -42,23 +42,28 @@ uint shown (Gtk.Widget root, string text) {
 
 void test_page () {
     var page = new Page ("Wi-Fi", null, true);
-    assert (shown (page, "Wi-Fi") == 1 && shown (page, "About Wi-Fi") == 1);
-    assert (page.status_switch != null);
+    assert_cmpuint (shown (page, "Wi-Fi"), CompareOperator.EQ, 1);
+    assert_cmpuint (shown (page, "About Wi-Fi"), CompareOperator.EQ, 1);
+    assert_nonnull (page.status_switch);
     page.title = "Wireless";
-    assert (shown (page, "Wireless") == 1);
+    assert_cmpuint (shown (page, "Wireless"), CompareOperator.EQ, 1);
 
     var child = new Gtk.Label ("content");
     page.child = child;
-    assert (page.child == child && child.is_ancestor (page));
+    assert_true (page.child == child);
+    assert_true (child.is_ancestor (page));
 
     var bars = all (page, typeof (Gtk.ActionBar));
     var bar = (Gtk.ActionBar) bars[0];
-    assert (!bar.revealed);
+    assert_false (bar.revealed);
     var start = page.add_start_button ("Forget");
     var end = page.add_button ("Apply");
-    assert (bar.revealed && start.label == "Forget" && start.is_ancestor (bar) && end.is_ancestor (bar));
+    assert_true (bar.revealed);
+    assert_cmpstr (start.label, CompareOperator.EQ, "Forget");
+    assert_true (start.is_ancestor (bar));
+    assert_true (end.is_ancestor (bar));
 
-    assert (new Page ("Sound", null).status_switch == null);
+    assert_null (new Page ("Sound", null).status_switch);
 }
 
 void test_sidebar () {
@@ -72,16 +77,18 @@ void test_sidebar () {
     var sidebar = new Switchboard.SettingsSidebar (stack);
 
     /* One heading for the two pages that share it */
-    assert (shown (sidebar, "Wireless") == 1 && shown (sidebar, "Cables") == 1);
+    assert_cmpuint (shown (sidebar, "Wireless"), CompareOperator.EQ, 1);
+    assert_cmpuint (shown (sidebar, "Cables"), CompareOperator.EQ, 1);
 
     sidebar.visible_child_name = "Wired";
-    assert (stack.visible_child == wired && sidebar.visible_child_name == "Wired");
+    assert_true (stack.visible_child == wired);
+    assert_cmpstr (sidebar.visible_child_name, CompareOperator.EQ, "Wired");
     /* The selection follows the stack too */
     stack.visible_child = bluetooth;
-    assert (sidebar.visible_child_name == "Bluetooth");
+    assert_cmpstr (sidebar.visible_child_name, CompareOperator.EQ, "Bluetooth");
 
     wifi.status = "Connected to Home";
-    assert (shown (sidebar, "Connected to Home") == 1);
+    assert_cmpuint (shown (sidebar, "Connected to Home"), CompareOperator.EQ, 1);
 
     var lists = all (sidebar, typeof (Gtk.ListBox));
     var row = ((Gtk.ListBox) lists[0]).get_row_at_index (0);
@@ -91,11 +98,11 @@ void test_sidebar () {
     string[] names = { "emblem-error", "emblem-disabled", "emblem-enabled", "emblem-warning" };
     for (var i = 0; i < types.length; i++) {
         wifi.status_type = types[i];
-        assert (status_icon.icon_name == names[i]);
+        assert_true (status_icon.icon_name == names[i]);
     }
 
     wifi.status_type = NONE;
-    assert (status_icon.icon_name == null);
+    assert_null (status_icon.icon_name);
 }
 
 int main (string[] args) {

@@ -84,27 +84,25 @@ void test_panels () {
     };
     for (var i = 0; i < panels.length[0]; i++) {
         var got = call_settings ("org.gtk.Actions", "Activate", launch_panel (panels[i, 0]));
-        assert (got == "Open settings://%s 1".printf (panels[i, 1]));
+        assert_cmpstr (got, CompareOperator.EQ, "Open settings://%s 1".printf (panels[i, 1]));
     }
 
     /* The same through the interface a D-Bus activated desktop file uses */
-    assert (call_settings ("org.freedesktop.Application", "ActivateAction", launch_panel ("sound"))
-            == "Open settings://sound 1");
+    assert_cmpstr (call_settings ("org.freedesktop.Application", "ActivateAction", launch_panel ("sound")), CompareOperator.EQ, "Open settings://sound 1");
 }
 
 void test_unknown_panel () {
     /* The main view rather than nothing */
-    assert (call_settings ("org.gtk.Actions", "Activate", launch_panel ("nonsense")) == "Activate 1");
+    assert_cmpstr (call_settings ("org.gtk.Actions", "Activate", launch_panel ("nonsense")), CompareOperator.EQ, "Activate 1");
     var empty = new VariantBuilder (VariantType.VARDICT);
-    assert (call_settings ("org.freedesktop.Application", "Activate", new Variant ("(@a{sv})", empty.end ()))
-            == "Activate 0");
+    assert_cmpstr (call_settings ("org.freedesktop.Application", "Activate", new Variant ("(@a{sv})", empty.end ())), CompareOperator.EQ, "Activate 0");
 }
 
 void test_unsupported_action () {
     var platform = new VariantBuilder (VariantType.VARDICT);
     Test.expect_message ("switchboard", LogLevelFlags.LEVEL_WARNING, "*Unsupported action*");
-    assert (call_settings ("org.gtk.Actions", "Activate", new Variant ("(s@av@a{sv})", "quit",
-                  new Variant.array (VariantType.VARIANT, {}), platform.end ())) == null);
+    assert_null (call_settings ("org.gtk.Actions", "Activate", new Variant ("(s@av@a{sv})", "quit",
+                  new Variant.array (VariantType.VARIANT, {}), platform.end ())));
     Test.assert_expected_messages ();
 }
 
