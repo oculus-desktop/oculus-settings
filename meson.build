@@ -44,6 +44,7 @@ m_dep = meson.get_compiler('c').find_library('m', required : false)
 subdir('data')
 subdir('lib')
 subdir('src')
+subdir('tests')
 if get_option('example')
     subdir('sample')
 endif
