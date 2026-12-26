@@ -52,7 +52,7 @@ string? call_settings (string iface, string method, Variant parameters) {
     caller.call.begin (Switchboard.GnomeSettings.BUS_NAME, "/org/gnome/Settings", iface, method, parameters,
                        null, DBusCallFlags.NONE, -1, null, (object, result) => {
         try {
-            caller.call.end (result);
+            ((DBusConnection) object).call.end (result);
         } catch (Error e) {
             error ("%s", e.message);
         }
@@ -106,6 +106,61 @@ void test_unsupported_action () {
     Test.assert_expected_messages ();
 }
 
+// Our app's stand-in, the org.gnome.Settings service and the GNOME app calling it, each on a new connection
+class Fixture {
+    private unowned TestFunc body;
+    private DBusConnection? app = null;
+
+    public Fixture (TestFunc body) {
+        this.body = body;
+    }
+
+    public void set_up () {
+        opened = new GenericArray<string> ();
+        try {
+            service = connect_to_bus ();
+            caller = connect_to_bus ();
+            app = connect_to_bus ();
+            app.register_object ("/com/oculusdesktop/settings", new FakeApp ());
+            app.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+                           new Variant ("(su)", APP_ID, 0), null, DBusCallFlags.NONE, -1);
+            Switchboard.GnomeSettings.register (service, APP_ID);
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+        settle (300);
+    }
+
+    public void run () {
+        body ();
+    }
+
+    // GLib also calls this when it frees a case that never ran
+    public void tear_down () {
+        if (app == null) {
+            return;
+        }
+        // Replies still on their way belong to this case
+        settle (100);
+        try {
+            caller.close_sync ();
+            service.close_sync ();
+            app.close_sync ();
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+        app = null;
+    }
+}
+
+GenericArray<Fixture> fixtures;
+
+void add (TestSuite suite, string name, TestFunc body) {
+    var fixture = new Fixture (body);
+    fixtures.add (fixture);
+    suite.add (new TestCase (name, fixture.set_up, (TestFixtureFunc) fixture.run, fixture.tear_down));
+}
+
 int main (string[] args) {
     Test.init (ref args);
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
@@ -117,23 +172,12 @@ int main (string[] args) {
     test_bus.up ();
     address = test_bus.get_bus_address ();
 
-    opened = new GenericArray<string> ();
-    try {
-        service = connect_to_bus ();
-        caller = connect_to_bus ();
-        var app = connect_to_bus ();
-        app.register_object ("/com/oculusdesktop/settings", new FakeApp ());
-        app.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
-                       new Variant ("(su)", APP_ID, 0), null, DBusCallFlags.NONE, -1);
-        Switchboard.GnomeSettings.register (service, APP_ID);
-    } catch (Error e) {
-        error ("%s", e.message);
-    }
-
-    settle (300);
-    Test.add_func ("/gnome-settings/panels", test_panels);
-    Test.add_func ("/gnome-settings/unknown", test_unknown_panel);
-    Test.add_func ("/gnome-settings/unsupported", test_unsupported_action);
+    fixtures = new GenericArray<Fixture> ();
+    var suite = new TestSuite ("gnome-settings");
+    add (suite, "panels", test_panels);
+    add (suite, "unknown", test_unknown_panel);
+    add (suite, "unsupported", test_unsupported_action);
+    TestSuite.get_root ().add_suite ((owned) suite);
     var status = Test.run ();
     test_bus.stop ();
     return status;
