@@ -123,6 +123,8 @@ public class Switchboard.SettingsSidebar : Gtk.Widget {
         });
 
         stack.notify["visible-child"].connect (update_selection);
+        // The page already showing has its row selected, wherever the keyboard focus starts
+        update_selection ();
 
         bind_property ("show-title-buttons", toolbarview, "reveal-top-bars", SYNC_CREATE);
     }

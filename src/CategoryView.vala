@@ -83,6 +83,8 @@ public class Switchboard.CategoryView : Adw.NavigationPage {
             hscrollbar_policy = NEVER
         };
 
+        scrolled.add_css_class (Granite.STYLE_CLASS_BACKGROUND);
+
         var toolbarview = new Adw.ToolbarView () {
             content = scrolled
         };

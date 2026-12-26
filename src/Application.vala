@@ -150,6 +150,8 @@ namespace Switchboard {
                 titlebar = new Gtk.Grid () { visible = false }
             };
             add_window (main_window);
+            // Stained Glass lets the window be see-through, and load_plug paints what is not a header or a sidebar
+            main_window.add_css_class ("glass");
             main_window.present ();
 
             /*
@@ -179,10 +181,46 @@ namespace Switchboard {
             main_window.title = navigation_view.visible_page.title;
         }
 
+        private static void paint_content (Gtk.Widget widget) {
+            var paned = widget as Gtk.Paned;
+            if (paned != null && paned.start_child.has_css_class (Granite.STYLE_CLASS_SIDEBAR)) {
+                paint_content (paned.end_child);
+                return;
+            }
+
+            var toolbar_view = widget as Adw.ToolbarView;
+            // A flat bar has nothing of its own behind it, so the page under it is painted bar and all
+            if (toolbar_view != null && toolbar_view.top_bar_style != Adw.ToolbarStyle.FLAT) {
+                paint_content (toolbar_view.content);
+                return;
+            }
+
+            // A box with its own header bar: paint what is under the bar
+            bool has_header = false;
+            if (widget is Gtk.Box) {
+                for (var child = widget.get_first_child (); child != null; child = child.get_next_sibling ()) {
+                    var is_header = child is Adw.HeaderBar || child is Gtk.HeaderBar;
+                    has_header = has_header || (is_header && !child.has_css_class (Granite.STYLE_CLASS_FLAT));
+                }
+            }
+
+            if (has_header) {
+                for (var child = widget.get_first_child (); child != null; child = child.get_next_sibling ()) {
+                    if (!(child is Adw.HeaderBar) && !(child is Gtk.HeaderBar)) {
+                        paint_content (child);
+                    }
+                }
+                return;
+            }
+
+            widget.add_css_class (Granite.STYLE_CLASS_BACKGROUND);
+        }
+
         public void load_plug (Switchboard.Plug plug) {
             Idle.add (() => {
                 var plug_widget = plug.get_widget ();
                 if (plug_widget.parent == null) {
+                    paint_content (plug_widget);
                     var navigation_page = new Adw.NavigationPage (plug_widget, plug.display_name);
                     navigation_page.hidden.connect (plug.hidden);
                     navigation_page.shown.connect (plug.shown);
