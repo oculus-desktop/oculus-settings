@@ -83,12 +83,13 @@ public class Switchboard.CategoryView : Adw.NavigationPage {
             hscrollbar_policy = NEVER
         };
 
-        scrolled.add_css_class (Granite.STYLE_CLASS_BACKGROUND);
 
         var toolbarview = new Adw.ToolbarView () {
             content = scrolled
         };
         toolbarview.add_top_bar (headerbar);
+        // A flat window: the bar and the page are one pane of glass under Stained Glass
+        Marble.Flat.page (toolbarview);
 
         var window_handle = new Gtk.WindowHandle () {
             child = toolbarview

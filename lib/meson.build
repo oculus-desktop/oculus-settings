@@ -18,6 +18,7 @@ libswitchboard_deps = [
     gee_dep,
     granite_dep,
     gtk_dep,
+    marble_dep,
 ]
 
 subdir('styles')

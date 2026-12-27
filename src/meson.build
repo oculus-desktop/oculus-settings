@@ -13,6 +13,7 @@ switchboard_deps = [
     libswitchboard_dep,
     granite_dep,
     marble_core_dep,
+    marble_dep,
     adwaita_dep,
     m_dep
 ]

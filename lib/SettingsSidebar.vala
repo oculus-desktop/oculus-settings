@@ -96,7 +96,7 @@ public class Switchboard.SettingsSidebar : Gtk.Widget {
         toolbarview.add_top_bar (headerbar);
         toolbarview.set_parent (this);
 
-        add_css_class (Granite.STYLE_CLASS_SIDEBAR);
+        Marble.Flat.sidebar (this);
 
         listbox.row_selected.connect ((row) => {
             if (row == null) {
