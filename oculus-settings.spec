@@ -66,7 +66,10 @@ Headers, Vala bindings and pkg-config file for writing settings plugs and hosts.
 mkdir -p %{buildroot}%{_libdir}/switchboard-3
 
 %check
-xvfb-run -a dbus-run-session -- meson test -C %{_vpath_builddir} --print-errorlogs
+# as the repositories' CI runs them: a virtual X display, no accessibility bus, software rendering
+export LANG=C.UTF-8 NO_AT_BRIDGE=1 GTK_A11Y=none GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GDK_BACKEND=x11
+export XDG_RUNTIME_DIR="$(mktemp -d)"
+xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- meson test -C %{_vpath_builddir} --print-errorlogs --timeout-multiplier 3
 
 %files -f com.oculusdesktop.settings.lang
 %license COPYING
