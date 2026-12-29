@@ -23,6 +23,15 @@ configure_file(
     install: true
 )
 
+# Activation by the name System Settings had before it was renamed
+configure_file(
+    input: 'old-name.service.in',
+    output: 'com.oculusdesktop.settings.service', # orbylis-keep
+    configuration: conf_data,
+    install_dir: get_option('datadir') / 'dbus-1' / 'services',
+    install: true
+)
+
 i18n.merge_file(
     input: 'settings.desktop.in',
     output: meson.project_name() + '.desktop',

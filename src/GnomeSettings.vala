@@ -18,6 +18,14 @@ namespace Switchboard.GnomeSettings {
         Bus.own_name_on_connection (connection, BUS_NAME, BusNameOwnerFlags.NONE);
     }
 
+    // System Settings was com.oculusdesktop.settings: what still calls or activates that name reaches us // orbylis-keep
+    public const string OLD_NAME = "com.oculusdesktop.settings"; // orbylis-keep
+
+    public void register_old_name (DBusConnection connection, string app_id) throws IOError {
+        connection.register_object ("/com/oculusdesktop/settings", new Renamed (connection, app_id)); // orbylis-keep
+        Bus.own_name_on_connection (connection, OLD_NAME, BusNameOwnerFlags.NONE);
+    }
+
     // gnome-control-center panel names to our settings:// paths. An unknown panel opens the main view.
     private string? path_for_panel (string panel) {
         switch (panel) {
@@ -109,6 +117,60 @@ namespace Switchboard.GnomeSettings {
             string action_name, Variant[] parameter, HashTable<string, Variant> platform_data
         ) throws DBusError, IOError {
             launch (connection, app_id, action_name, parameter, platform_data);
+        }
+    }
+
+    // The old name's org.freedesktop.Application, passed on as it came
+    [DBus (name = "org.freedesktop.Application")]
+    private class Renamed : Object {
+        private DBusConnection connection;
+        private string app_id;
+
+        public Renamed (DBusConnection connection, string app_id) {
+            this.connection = connection;
+            this.app_id = app_id;
+        }
+
+        public void activate (HashTable<string, Variant> platform_data) throws DBusError, IOError {
+            forward ("Activate", new Variant ("(@a{sv})", dictionary (platform_data)));
+        }
+
+        public void open (string[] uris, HashTable<string, Variant> platform_data) throws DBusError, IOError {
+            forward ("Open", new Variant ("(^as@a{sv})", uris, dictionary (platform_data)));
+        }
+
+        public void activate_action (
+            string action_name, Variant[] parameter, HashTable<string, Variant> platform_data
+        ) throws DBusError, IOError {
+            var values = new VariantBuilder (new VariantType ("av"));
+            foreach (unowned var value in parameter) {
+                values.add ("v", value);
+            }
+
+            forward ("ActivateAction", new Variant ("(s@av@a{sv})", action_name, values.end (), dictionary (platform_data)));
+        }
+
+        private Variant dictionary (HashTable<string, Variant> platform_data) {
+            var data = new VariantBuilder (VariantType.VARDICT);
+            foreach (unowned var key in platform_data.get_keys ()) {
+                data.add ("{sv}", key, platform_data[key]);
+            }
+
+            return data.end ();
+        }
+
+        private void forward (string method, Variant parameters) {
+            connection.call.begin (
+                app_id, "/" + app_id.replace (".", "/"), "org.freedesktop.Application", method,
+                parameters, null, DBusCallFlags.NONE, -1, null,
+                (obj, res) => {
+                    try {
+                        connection.call.end (res);
+                    } catch (Error e) {
+                        warning ("Could not pass %s on to System Settings: %s", method, e.message);
+                    }
+                }
+            );
         }
     }
 

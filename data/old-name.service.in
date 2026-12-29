@@ -1,0 +1,4 @@
+# orbylis-keep-file
+[D-BUS Service]
+Name=com.oculusdesktop.settings
+Exec=@BINDIR@/org.orbylis.settings --gapplication-service

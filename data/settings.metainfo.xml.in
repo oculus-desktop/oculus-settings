@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2015-2024 elementary, Inc <contact@elementary.io> -->
 <component type="desktop-application">
-  <id>com.oculusdesktop.settings</id>
-  <launchable type="desktop-id">com.oculusdesktop.settings.desktop</launchable>
+  <id>org.orbylis.settings</id>
+  <launchable type="desktop-id">org.orbylis.settings.desktop</launchable>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
 
@@ -23,7 +23,7 @@
   <content_rating type="oars-1.1" />
 
   <provides>
-    <binary>com.oculusdesktop.settings</binary>
+    <binary>org.orbylis.settings</binary>
   </provides>
 
   <url type="homepage">https://oculusdesktop.com/</url>

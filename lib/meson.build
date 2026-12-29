@@ -23,7 +23,7 @@ libswitchboard_deps = [
 
 subdir('styles')
 
-libswitchboard_lib = library('switchboard-3',
+libswitchboard_lib = library('orbylissettings',
     lib_stylesheet_resource,
     'Styles.vala',
     'SettingsPage.vala',
@@ -33,26 +33,26 @@ libswitchboard_lib = library('switchboard-3',
     'SettingsSidebar.vala',
     config_header,
     dependencies: [libswitchboard_deps, config_vapi],
-    vala_header: 'switchboard.h',
-    soversion: '0',
-    version: lib_version,
+    vala_header: 'orbylissettings.h',
+    soversion: '27.0',
+    version: '27.0',
     install: true,
-    install_dir: [true, join_paths(get_option('includedir'), 'switchboard-3'), true]
+    install_dir: [true, join_paths(get_option('includedir'), 'orbylissettings'), true]
 )
 
 pkg.generate(
-    filebase: 'switchboard-3',
-    name: 'Switchboard',
+    filebase: 'orbylissettings',
+    name: 'Orbylis Settings',
     description: 'Switchboard Settings API',
     version: meson.project_version(),
-    subdirs: 'switchboard-3',
-    variables: ['plugsdir=${libdir}/switchboard-3'],
+    subdirs: 'orbylissettings',
+    variables: ['plugsdir=${libdir}/orbylissettings'],
     libraries: libswitchboard_lib,
     requires: libswitchboard_deps
 )
 
 install_data(
-    'switchboard-3.deps',
+    'orbylissettings.deps',
     install_dir: join_paths(get_option('datadir'), 'vala', 'vapi')
 )
 

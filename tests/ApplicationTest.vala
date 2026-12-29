@@ -169,7 +169,7 @@ private void test_start () {
     assert_cmpstr (page_title (), CompareOperator.EQ, "All Settings");
     assert_cmpint (window.default_width, CompareOperator.EQ, 900);
     var handler_app = AppInfo.get_default_for_uri_scheme ("settings");
-    assert_cmpstr (handler_app.get_id (), CompareOperator.EQ, "com.oculusdesktop.settings.desktop");
+    assert_cmpstr (handler_app.get_id (), CompareOperator.EQ, "org.orbylis.settings.desktop");
 
     /* A second launch presents the same window */
     app.activate ();
@@ -335,7 +335,7 @@ int main (string[] args) {
         var applications = Path.build_filename (dir, "XDG_DATA_HOME", "applications");
         DirUtils.create (applications, 0700);
         try {
-            FileUtils.set_contents (Path.build_filename (applications, "com.oculusdesktop.settings.desktop"),
+            FileUtils.set_contents (Path.build_filename (applications, "org.orbylis.settings.desktop"),
                 "[Desktop Entry]\nType=Application\nName=System Settings\nExec=true %U\n");
         } catch (Error e) {
             error (e.message);

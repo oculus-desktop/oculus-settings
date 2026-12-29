@@ -49,7 +49,7 @@ public class Switchboard.PlugsManager : GLib.Object {
         }
         string[] plugin_paths = {};
         foreach (unowned string prefix in prefixes) {
-            var plugin_dir = Path.build_filename (prefix, Build.LIB_DIR, "switchboard-3") + "/";
+            var plugin_dir = Path.build_filename (prefix, Build.LIB_DIR, "orbylissettings") + "/";
             if (FileUtils.test (plugin_dir, FileTest.EXISTS)) {
                 debug ("Found plugin directory: %s", plugin_dir);
                 plugin_paths += plugin_dir ;
@@ -66,7 +66,7 @@ public class Switchboard.PlugsManager : GLib.Object {
      * The other plugs are not loaded.
      */
     public static Switchboard.Plug? load_plug (string relative_path) {
-        return open_plug (Path.build_filename ("/usr", Build.LIB_DIR, "switchboard-3", relative_path));
+        return open_plug (Path.build_filename ("/usr", Build.LIB_DIR, "orbylissettings", relative_path));
     }
 
     private static Switchboard.Plug? open_plug (string path) {

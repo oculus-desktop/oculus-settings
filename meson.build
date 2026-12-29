@@ -1,11 +1,10 @@
 project(
-    'com.oculusdesktop.settings',
+    'org.orbylis.settings',
     'c', 'vala',
     version: '27.0',
     meson_version: '>= 0.57.0'
 )
 
-lib_version = '2.0'
 
 add_project_arguments([
         '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
@@ -24,7 +23,7 @@ conf_file = configure_file(
     configuration: conf_data
 )
 
-plugs_dir = get_option('prefix') / get_option('libdir') / 'switchboard-3'
+plugs_dir = get_option('prefix') / get_option('libdir') / 'orbylissettings'
 
 gnome = import('gnome')
 i18n = import('i18n')
@@ -36,11 +35,11 @@ gio_unix_dep = dependency('gio-unix-2.0')
 gmodule_dep = dependency('gmodule-2.0', version: '>=2.76')
 gtk_dep = dependency('gtk4', version: '>=4.20')
 gee_dep = dependency('gee-0.8')
-granite_dep = dependency('granite-7', version: '>=7.7.0')
+granite_dep = dependency('granite-9', version: '>=9.0.0')
 adwaita_dep = dependency('libadwaita-1', version: '>=1.4')
 marble_core_dep = dependency('marble-core-1')
 # Flat windows: pages and sidebars that themes can turn to glass
-marble_dep = dependency('marble-7')
+marble_dep = dependency('marble-9')
 m_dep = meson.get_compiler('c').find_library('m', required : false)
 
 subdir('data')

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/com/oculusdesktop/settings">
+  <gresource prefix="/org/orbylis/settings">
     <file compressed="true">Application.css</file>
   </gresource>
 </gresources>

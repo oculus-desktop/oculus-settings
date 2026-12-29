@@ -5,7 +5,7 @@
 
 /* org.gnome.Settings as GNOME apps call it, passed on to a stand-in for our app, on a private bus */
 
-const string APP_ID = "com.oculusdesktop.settings";
+const string APP_ID = "org.orbylis.settings";
 
 string address;
 DBusConnection service;
@@ -34,6 +34,12 @@ class FakeApp : Object {
 
     public void open (string[] uris, HashTable<string, Variant> platform_data) throws DBusError, IOError {
         record ("Open %s %u".printf (string.joinv (",", uris), platform_data.size ()));
+    }
+
+    public void activate_action (
+        string action_name, Variant[] parameter, HashTable<string, Variant> platform_data
+    ) throws DBusError, IOError {
+        record ("ActivateAction %s %d %u".printf (action_name, parameter.length, platform_data.size ()));
     }
 }
 
@@ -106,6 +112,43 @@ void test_unsupported_action () {
     Test.assert_expected_messages ();
 }
 
+/* What still calls System Settings by its old name reaches the app, method for method */
+void test_old_name () {
+    var data = new VariantBuilder (VariantType.VARDICT);
+    data.add ("{sv}", "activation-token", new Variant.string ("token"));
+    var platform = data.end ();
+    string[] uris = { "settings://sound" };
+    Variant[] values = { new Variant.variant (new Variant.string ("x")) };
+
+    assert_cmpstr (call_old_name ("Activate", new Variant ("(@a{sv})", platform)), CompareOperator.EQ, "Activate 1");
+    assert_cmpstr (call_old_name ("Open", new Variant ("(^as@a{sv})", uris, platform)), CompareOperator.EQ, "Open settings://sound 1");
+    assert_cmpstr (
+        call_old_name ("ActivateAction", new Variant ("(s@av@a{sv})", "about", new Variant.array (VariantType.VARIANT, values), platform)),
+        CompareOperator.EQ, "ActivateAction about 1 1"
+    );
+}
+
+string? call_old_name (string method, Variant parameters) {
+    opened.remove_range (0, opened.length);
+    caller.call.begin (Switchboard.GnomeSettings.OLD_NAME, "/com/oculusdesktop/settings", "org.freedesktop.Application", // orbylis-keep
+                       method, parameters, null, DBusCallFlags.NONE, -1, null, (object, result) => {
+        try {
+            ((DBusConnection) object).call.end (result);
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+    });
+    waiting = new MainLoop ();
+    var timeout = Timeout.add (500, () => {
+        waiting.quit ();
+        return Source.CONTINUE;
+    });
+    waiting.run ();
+    Source.remove (timeout);
+    waiting = null;
+    return opened.length == 0 ? null : opened[0];
+}
+
 // Our app's stand-in, the org.gnome.Settings service and the GNOME app calling it, each on a new connection
 class Fixture {
     private unowned TestFunc body;
@@ -121,10 +164,11 @@ class Fixture {
             service = connect_to_bus ();
             caller = connect_to_bus ();
             app = connect_to_bus ();
-            app.register_object ("/com/oculusdesktop/settings", new FakeApp ());
+            app.register_object ("/org/orbylis/settings", new FakeApp ());
             app.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
                            new Variant ("(su)", APP_ID, 0), null, DBusCallFlags.NONE, -1);
             Switchboard.GnomeSettings.register (service, APP_ID);
+            Switchboard.GnomeSettings.register_old_name (service, APP_ID);
         } catch (Error e) {
             error ("%s", e.message);
         }
@@ -177,6 +221,7 @@ int main (string[] args) {
     add (suite, "panels", test_panels);
     add (suite, "unknown", test_unknown_panel);
     add (suite, "unsupported", test_unsupported_action);
+    add (suite, "old-name", test_old_name);
     TestSuite.get_root ().add_suite ((owned) suite);
     var status = Test.run ();
     test_bus.stop ();
